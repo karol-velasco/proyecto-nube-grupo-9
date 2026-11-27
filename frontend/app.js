@@ -1,4 +1,8 @@
-const API_URL = "http://127.0.0.1:8000/paquetes";
+// ANTES (Local):
+// const API_URL = "http://127.0.0.1:8000/paquetes";
+
+// AHORA (En la nube - Render):
+const API_URL = "https://proyecto-nube-grupo-9.onrender.com/paquetes";
 
 let paquetes = [];
 let filtroActual = "todos";
@@ -33,7 +37,7 @@ async function obtenerPaquetes() {
         paquetes = await res.json();
         renderizar();
     } catch {
-        contenedor.innerHTML = "<p>No se pudo conectar con la API en http://127.0.0.1:8000</p>";
+        contenedor.innerHTML = "<p>No se pudo conectar con la API en https://proyecto-nube-grupo-9.onrender.com</p>";
     }
 }
 
