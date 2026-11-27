@@ -4,48 +4,104 @@
 // AHORA (En la nube - Render):
 const API_URL = "https://proyecto-nube-grupo-9.onrender.com/paquetes";
 
+const IMAGEN_FALLBACK = "img/logo-ruta-azul.jpg";
+
 let paquetes = [];
 let filtroActual = "todos";
 
+const seccionFormulario = document.getElementById("seccion-formulario");
+const seccionCatalogo = document.getElementById("seccion-catalogo");
 const form = document.getElementById("form-paquete");
 const contenedor = document.getElementById("contenedor-paquetes");
 const contador = document.getElementById("contador");
+const inputImagenUrl = document.getElementById("imagen-url");
+const previewBox = document.getElementById("preview-box");
+const imagenPreview = document.getElementById("imagen-preview");
 
-document.addEventListener("DOMContentLoaded", obtenerPaquetes);
+// Al cargar: ocultar y bloquear formulario, luego consultar API
+document.addEventListener("DOMContentLoaded", () => {
+    ocultarFormulario();
+    obtenerPaquetes();
+});
+
 form.addEventListener("submit", crearPaquete);
 
-document.getElementById("btn-crear").addEventListener("click", () => {
-    document.getElementById("destino").focus();
-});
+document.getElementById("btn-crear").addEventListener("click", abrirFormulario);
+document.getElementById("btn-cancelar").addEventListener("click", ocultarFormulario);
+document.getElementById("btn-cancelar-top").addEventListener("click", ocultarFormulario);
 
 document.getElementById("brand-home").addEventListener("click", (e) => {
     e.preventDefault();
+    ocultarFormulario();
     cambiarFiltro("todos");
 });
 
 document.querySelectorAll(".nav-link").forEach((link) => {
     link.addEventListener("click", (e) => {
         e.preventDefault();
+        ocultarFormulario();
         cambiarFiltro(link.dataset.filtro);
     });
 });
 
-// 1. GET — Listar paquetes desde MongoDB
+// Vista previa en vivo de la URL de imagen
+inputImagenUrl.addEventListener("input", () => {
+    const url = inputImagenUrl.value.trim();
+    if (/^https?:\/\/.+/i.test(url)) {
+        imagenPreview.src = url;
+        previewBox.classList.remove("oculto");
+    } else {
+        previewBox.classList.add("oculto");
+        imagenPreview.src = "";
+    }
+});
+
+imagenPreview.addEventListener("error", () => {
+    imagenPreview.src = IMAGEN_FALLBACK;
+});
+
+// Control de vistas (Requerimiento 3): habilitar/mostrar y bloquear/ocultar formulario
+function establecerCamposFormulario(deshabilitado) {
+    form.querySelectorAll("input, textarea, button").forEach((el) => {
+        el.disabled = deshabilitado;
+    });
+}
+
+function abrirFormulario() {
+    establecerCamposFormulario(false);
+    seccionFormulario.classList.remove("oculto");
+    seccionFormulario.setAttribute("aria-hidden", "false");
+    seccionCatalogo.classList.add("oculto");
+    document.getElementById("destino").focus();
+}
+
+function ocultarFormulario() {
+    form.reset();
+    document.getElementById("cupos_abiertos").checked = true;
+    previewBox.classList.add("oculto");
+    imagenPreview.src = "";
+    establecerCamposFormulario(true);
+    seccionFormulario.classList.add("oculto");
+    seccionFormulario.setAttribute("aria-hidden", "true");
+    seccionCatalogo.classList.remove("oculto");
+}
+
+// 1. GET — Listar paquetes desde MongoDB Atlas
 async function obtenerPaquetes() {
+    contenedor.innerHTML = '<p class="empty-state">Cargando paquetes turísticos...</p>';
     try {
         const res = await fetch(API_URL);
+        if (!res.ok) throw new Error("Error HTTP " + res.status);
         paquetes = await res.json();
         renderizar();
     } catch {
-        contenedor.innerHTML = "<p>No se pudo conectar con la API en https://proyecto-nube-grupo-9.onrender.com</p>";
+        contenedor.innerHTML = '<p class="empty-state">No se pudo conectar con la API en https://proyecto-nube-grupo-9.onrender.com</p>';
     }
 }
 
-// 2. POST — Crear nuevo paquete con imagen opcional
+// 2. POST — Crear nuevo paquete con imagen_url (sin Base64)
 async function crearPaquete(e) {
     e.preventDefault();
-    const archivo = document.getElementById("imagen").files[0];
-    const imagen_url = archivo ? await leerImagen(archivo) : null;
 
     const nuevoPaquete = {
         destino: document.getElementById("destino").value.trim(),
@@ -53,20 +109,32 @@ async function crearPaquete(e) {
         precio_persona: parseFloat(document.getElementById("precio_persona").value),
         descripcion: document.getElementById("descripcion").value.trim() || null,
         cupos_abiertos: document.getElementById("cupos_abiertos").checked,
-        imagen_url,
+        imagen_url: inputImagenUrl.value.trim(),
     };
 
-    const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nuevoPaquete),
-    });
+    const btnGuardar = document.getElementById("btn-guardar");
+    btnGuardar.disabled = true;
 
-    if (!res.ok) return alert("Error al guardar el paquete.");
-    form.reset();
-    document.getElementById("cupos_abiertos").checked = true;
-    cambiarFiltro("todos");
-    obtenerPaquetes();
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nuevoPaquete),
+        });
+
+        if (!res.ok) {
+            alert("Error al guardar el paquete. Verifica los datos e intenta nuevamente.");
+            btnGuardar.disabled = false;
+            return;
+        }
+
+        ocultarFormulario();
+        cambiarFiltro("todos");
+        await obtenerPaquetes();
+    } catch {
+        alert("No se pudo conectar con la API para guardar el paquete.");
+        btnGuardar.disabled = false;
+    }
 }
 
 // 3. PUT — Cambiar estado (Con Cupo / Agotado)
@@ -79,14 +147,14 @@ async function cambiarEstado(id, estadoActual) {
     obtenerPaquetes();
 }
 
-// 4. DELETE — Eliminar paquete de MongoDB
+// 4. DELETE — Eliminar paquete de MongoDB Atlas
 async function eliminarPaquete(id) {
     if (!confirm("¿Deseas eliminar este paquete turístico?")) return;
     await fetch(`${API_URL}/${id}`, { method: "DELETE" });
     obtenerPaquetes();
 }
 
-// Filtrar y dibujar tarjetas en el DOM
+// Filtros dinámicos en tiempo real (Requerimiento 2)
 function cambiarFiltro(nuevo) {
     filtroActual = nuevo;
     document.querySelectorAll(".nav-link").forEach((l) => {
@@ -96,22 +164,27 @@ function cambiarFiltro(nuevo) {
 }
 
 function renderizar() {
-    contador.textContent = `${paquetes.length} Paquetes`;
     const lista = paquetes.filter((p) =>
-        filtroActual === "con_cupo" ? p.cupos_abiertos : filtroActual === "agotados" ? !p.cupos_abiertos : true
+        filtroActual === "con_cupo"
+            ? p.cupos_abiertos
+            : filtroActual === "agotados"
+            ? !p.cupos_abiertos
+            : true
     );
 
+    contador.textContent = `${lista.length} de ${paquetes.length} Paquetes`;
+
     if (lista.length === 0) {
-        contenedor.innerHTML = "<p>No hay paquetes turísticos en esta vista.</p>";
+        contenedor.innerHTML = '<p class="empty-state">No hay paquetes turísticos en esta vista.</p>';
         return;
     }
 
     contenedor.innerHTML = lista.map((p) => {
-        const img = p.imagen_url || imagenPorDefecto(p.destino);
+        const img = p.imagen_url || IMAGEN_FALLBACK;
         const precio = new Intl.NumberFormat("es-CO").format(p.precio_persona);
         return `
             <article class="tour-card">
-                <img src="${img}" alt="${p.destino}" class="tour-img" onerror="this.src='img/logo-ruta-azul.jpg'">
+                <img src="${img}" alt="${p.destino}" class="tour-img" onerror="this.src='${IMAGEN_FALLBACK}'">
                 <div class="tour-body">
                     <div class="tour-top">
                         <h3>${p.destino}</h3>
@@ -134,36 +207,4 @@ function renderizar() {
                 </div>
             </article>`;
     }).join("");
-}
-
-function imagenPorDefecto(destino) {
-    if (/cartagena/i.test(destino)) return "img/cartagena_indias.jpg";
-    if (/san andr/i.test(destino)) return "img/san_andres_isla.jpg";
-    if (/tayrona|santa marta/i.test(destino)) return "img/parque_tyrona.jpg";
-    if (/canc/i.test(destino)) return "img/cancun.jpg";
-    if (/villa|boyac/i.test(destino)) return "img/villa_leyva.jpg";
-    if (/salento|cafetero|medell|guatap|monta/i.test(destino)) return "img/salento.webp";
-    if (/cristales|amazon|selva|guajira|ecotur/i.test(destino)) return "img/cano_cristales.jpg";
-    if (/playa|isla/i.test(destino)) return "img/cartagena_indias.jpg";
-    return "img/logo-ruta-azul.jpg";
-}
-
-// Convierte y comprime la imagen subida en el formulario a Base64
-function leerImagen(archivo) {
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-                const esc = img.width > 700 ? 700 / img.width : 1;
-                const c = document.createElement("canvas");
-                c.width = img.width * esc;
-                c.height = img.height * esc;
-                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-                resolve(c.toDataURL("image/jpeg", 0.8));
-            };
-            img.src = ev.target.result;
-        };
-        reader.readAsDataURL(archivo);
-    });
 }

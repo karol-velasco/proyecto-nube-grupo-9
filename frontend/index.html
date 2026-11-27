@@ -13,52 +13,77 @@
     <nav class="navbar">
         <a href="#" class="brand" id="brand-home">
             <span class="brand-logo"><img src="img/logo-ruta-azul.jpg" alt="Logo Ruta Azul"></span>
-            <span>Agencia de Viajes "Ruta Azul" - ADSO 3409609</span>
+            <span class="brand-text">Agencia de Viajes "Ruta Azul"</span>
         </a>
 
         <div class="nav-links">
             <a href="#" class="nav-link active" data-filtro="todos">Destinos</a>
             <a href="#" class="nav-link" data-filtro="con_cupo">Con Cupo</a>
             <a href="#" class="nav-link" data-filtro="agotados">Agotados</a>
-            <button type="button" class="btn btn-primary" id="btn-crear">Crear Paquete</button>
+            <button type="button" class="btn btn-primary" id="btn-crear">
+                <i class="fa-solid fa-plus"></i> Crear Paquete
+            </button>
             <span id="contador" class="contador">0 Paquetes</span>
         </div>
     </nav>
 
     <main class="layout">
-        <section class="card form-card">
-            <h2><i class="fa-solid fa-suitcase-rolling"></i> Crear Paquete</h2>
+        <!-- Sección Formulario: inicia oculta y con campos bloqueados (Requerimiento 3) -->
+        <section id="seccion-formulario" class="card form-card oculto" aria-hidden="true">
+            <div class="form-header">
+                <h2><i class="fa-solid fa-suitcase-rolling"></i> Crear Paquete Turístico</h2>
+                <button type="button" class="btn btn-secondary" id="btn-cancelar-top">
+                    <i class="fa-solid fa-arrow-left"></i> Volver al Catálogo
+                </button>
+            </div>
+
             <form id="form-paquete">
-                <label>Destino *</label>
-                <input type="text" id="destino" placeholder="Ej. Cartagena de Indias" required minlength="3">
+                <label for="destino">Destino *</label>
+                <input type="text" id="destino" placeholder="Ej. Cartagena de Indias" required minlength="3" disabled>
 
-                <label>Duración (días) *</label>
-                <input type="number" id="duracion_dias" placeholder="Ej. 4" required min="1" max="90">
+                <div class="form-row">
+                    <div>
+                        <label for="duracion_dias">Duración (días) *</label>
+                        <input type="number" id="duracion_dias" placeholder="Ej. 4" required min="1" max="90" disabled>
+                    </div>
+                    <div>
+                        <label for="precio_persona">Precio por persona (COP) *</label>
+                        <input type="number" id="precio_persona" placeholder="Ej. 1250000" required min="1000" disabled>
+                    </div>
+                </div>
 
-                <label>Precio por persona (COP) *</label>
-                <input type="number" id="precio_persona" placeholder="Ej. 1250000" required min="1000">
+                <label for="imagen-url">URL de la imagen del destino *</label>
+                <input type="url" id="imagen-url" placeholder="https://ejemplo.com/imagen.jpg" required disabled>
+                <div id="preview-box" class="preview-box oculto">
+                    <img id="imagen-preview" src="" alt="Vista previa del destino">
+                </div>
 
-                <label>Descripción</label>
-                <textarea id="descripcion" rows="2" placeholder="Ej. Hotel, desayunos y tour en lancha"></textarea>
-
-                <label>Imagen del destino (opcional)</label>
-                <input type="file" id="imagen" accept="image/*">
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" rows="3" placeholder="Ej. Hotel, desayunos y tour en lancha" disabled></textarea>
 
                 <label class="check-row">
-                    <input type="checkbox" id="cupos_abiertos" checked> Cupos abiertos disponibles
+                    <input type="checkbox" id="cupos_abiertos" checked disabled> Cupos abiertos disponibles
                 </label>
 
-                <button type="submit" class="btn btn-primary btn-full">
-                    <i class="fa-solid fa-paper-plane"></i> Guardar Paquete
-                </button>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancelar" disabled>
+                        <i class="fa-solid fa-xmark"></i> Cancelar / Volver al Catálogo
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-guardar" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> Guardar Paquete
+                    </button>
+                </div>
             </form>
         </section>
 
-        <section id="contenedor-paquetes" class="cards-grid"></section>
+        <!-- Sección Catálogo de Tarjetas -->
+        <section id="seccion-catalogo" class="catalogo-section">
+            <div id="contenedor-paquetes" class="cards-grid"></div>
+        </section>
     </main>
 
     <footer class="footer">
-        Agencia de Viajes "Ruta Azul" · SENA ADSO 3409609 · Tunaroza &amp; Karol
+        Agencia de Viajes "Ruta Azul" · SENA ADSO 3409609 · Cristian Tunaroza &amp; Karol Velasco
     </footer>
 
     <script src="app.js"></script>
