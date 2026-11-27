@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agencia de Viajes "Ruta Azul" - ADSO 3409609</title>
+    <link rel="icon" href="img/logo-ruta-azul.jpg">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="brand" id="brand-home">
+            <span class="brand-logo"><img src="img/logo-ruta-azul.jpg" alt="Logo Ruta Azul"></span>
+            <span>Agencia de Viajes "Ruta Azul" - ADSO 3409609</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-filtro="todos">Destinos</a>
+            <a href="#" class="nav-link" data-filtro="con_cupo">Con Cupo</a>
+            <a href="#" class="nav-link" data-filtro="agotados">Agotados</a>
+            <button type="button" class="btn btn-primary" id="btn-crear">Crear Paquete</button>
+            <span id="contador" class="contador">0 Paquetes</span>
+        </div>
+    </nav>
+
+    <main class="layout">
+        <section class="card form-card">
+            <h2><i class="fa-solid fa-suitcase-rolling"></i> Crear Paquete</h2>
+            <form id="form-paquete">
+                <label>Destino *</label>
+                <input type="text" id="destino" placeholder="Ej. Cartagena de Indias" required minlength="3">
+
+                <label>Duración (días) *</label>
+                <input type="number" id="duracion_dias" placeholder="Ej. 4" required min="1" max="90">
+
+                <label>Precio por persona (COP) *</label>
+                <input type="number" id="precio_persona" placeholder="Ej. 1250000" required min="1000">
+
+                <label>Descripción</label>
+                <textarea id="descripcion" rows="2" placeholder="Ej. Hotel, desayunos y tour en lancha"></textarea>
+
+                <label>Imagen del destino (opcional)</label>
+                <input type="file" id="imagen" accept="image/*">
+
+                <label class="check-row">
+                    <input type="checkbox" id="cupos_abiertos" checked> Cupos abiertos disponibles
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fa-solid fa-paper-plane"></i> Guardar Paquete
+                </button>
+            </form>
+        </section>
+
+        <section id="contenedor-paquetes" class="cards-grid"></section>
+    </main>
+
+    <footer class="footer">
+        Agencia de Viajes "Ruta Azul" · SENA ADSO 3409609 · Tunaroza &amp; Karol
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
