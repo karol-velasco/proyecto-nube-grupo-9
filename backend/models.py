@@ -31,7 +31,11 @@ class TourBase(BaseModel):
     precio_persona: float = Field(..., gt=0)
     cupos_abiertos: bool = True
     descripcion: Optional[str] = None
-    imagen_url: Optional[str] = None
+    imagen_url: str = Field(
+        ...,
+        min_length=5,
+        description="URL pública de la imagen del paquete turístico",
+    )
 
 
 class TourCreate(TourBase):
