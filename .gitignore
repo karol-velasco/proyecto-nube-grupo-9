@@ -1,3 +1,7 @@
+# Variables de entorno y secretos
+.env
+*.env
+
 # Entornos virtuales de Python
 venv/
 .venv/
@@ -5,6 +9,9 @@ venv/
 # Caché de Python
 __pycache__/
 *.py[cod]
+
+# Archivos de Node accidentales
+package-lock.json
 
 # Archivos del sistema operativo
 .DS_Store

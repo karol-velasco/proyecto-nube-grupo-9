@@ -107,7 +107,7 @@ function renderizar() {
         const precio = new Intl.NumberFormat("es-CO").format(p.precio_persona);
         return `
             <article class="tour-card">
-                <img src="${img}" alt="${p.destino}" class="tour-img" onerror="this.src='img/destino-ruta.jpg'">
+                <img src="${img}" alt="${p.destino}" class="tour-img" onerror="this.src='img/logo-ruta-azul.jpg'">
                 <div class="tour-body">
                     <div class="tour-top">
                         <h3>${p.destino}</h3>
@@ -133,11 +133,15 @@ function renderizar() {
 }
 
 function imagenPorDefecto(destino) {
-    if (/(cartagena|san andr|santa marta|canc|playa|isla|tayrona)/i.test(destino)) return "img/destino-playa.jpg";
-    if (/(cafetero|medell|guatap|boyac|villa|salento|monta)/i.test(destino)) return "img/destino-montana.jpg";
-    if (/(amazon|cristales|selva|guajira|ecotur)/i.test(destino)) return "img/destino-naturaleza.jpg";
-    if (/(par[ií]s|madrid|europa|york|miami|ciudad)/i.test(destino)) return "img/destino-ciudad.jpg";
-    return "img/destino-ruta.jpg";
+    if (/cartagena/i.test(destino)) return "img/cartagena_indias.jpg";
+    if (/san andr/i.test(destino)) return "img/san_andres_isla.jpg";
+    if (/tayrona|santa marta/i.test(destino)) return "img/parque_tyrona.jpg";
+    if (/canc/i.test(destino)) return "img/cancun.jpg";
+    if (/villa|boyac/i.test(destino)) return "img/villa_leyva.jpg";
+    if (/salento|cafetero|medell|guatap|monta/i.test(destino)) return "img/salento.webp";
+    if (/cristales|amazon|selva|guajira|ecotur/i.test(destino)) return "img/cano_cristales.jpg";
+    if (/playa|isla/i.test(destino)) return "img/cartagena_indias.jpg";
+    return "img/logo-ruta-azul.jpg";
 }
 
 // Convierte y comprime la imagen subida en el formulario a Base64
