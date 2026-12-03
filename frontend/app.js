@@ -5,7 +5,7 @@
 const API_URL = "https://proyecto-nube-grupo-9.onrender.com/paquetes";
 
 // 2. URL pública del servidor Backend del Equipo Aliado (según la Matriz) 
-const API_ALIADO_URL = "https://hotel-el-mirador.onrender.com/docs#/Reservas/get_reservas_reservas_get"; 
+const API_ALIADO_URL = "https://hotel-el-mirador.onrender.com/reservas"; 
 
 const IMAGEN_FALLBACK = "img/logo-ruta-azul.jpg";
 
