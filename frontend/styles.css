@@ -451,6 +451,7 @@ body {
         flex-direction: column;
     }
 }
+
 /* Estilos para la sección de Interoperabilidad (API Aliada) */
 .seccion-externa {
   margin-top: 3rem;
@@ -482,10 +483,44 @@ body {
   margin-bottom: 0.4rem;
 }
 
+#contenedor-aliados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
 .tarjeta-aliada {
   border: 1px solid #bae6fd;
   background: #ffffff;
   position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-aliada .card-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+.tarjeta-aliada .card-body {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tarjeta-aliada .card-body h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tarjeta-aliada .card-body p {
+  margin: 0;
+  font-size: 0.92rem;
 }
 
 .etiqueta-origen {
