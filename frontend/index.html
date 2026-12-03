@@ -6,7 +6,7 @@
     <title>Agencia de Viajes "Ruta Azul" - ADSO 3409609</title>
     <link rel="icon" href="img/logo-ruta-azul.jpg">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cloudflare.com">
 </head>
 <body>
 
@@ -17,7 +17,7 @@
         </a>
 
         <div class="nav-links">
-            <a href="#seccion-aliados" class="nav-link">Servicios Aliados</a> 
+            <a href="#seccion-aliados" class="nav-link-aliados">Servicios Aliados</a> 
             <a href="#" class="nav-link active" data-filtro="todos">Destinos</a>
             <a href="#" class="nav-link" data-filtro="con_cupo">Con Cupo</a>
             <a href="#" class="nav-link" data-filtro="agotados">Agotados</a>
@@ -54,7 +54,7 @@
                 </div>
 
                 <label for="imagen-url">URL de la imagen del destino *</label>
-                <input type="url" id="imagen-url" placeholder="https://ejemplo.com/imagen.jpg" required disabled>
+                <input type="url" id="imagen-url" placeholder="https://ejemplo.com" required disabled>
                 <div id="preview-box" class="preview-box oculto">
                     <img id="imagen-preview" src="" alt="Vista previa del destino">
                 </div>
@@ -93,8 +93,8 @@
                 <h2>Servicios Recomendados (Empresa Aliada)</h2>             
                 <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>         
             </div>         
-            <button id="btn-recargar-aliados" class="btn-secundario" type="button">             
-                Actualizar Aliados         
+            <button id="btn-recargar-aliados" class="btn btn-secondary" type="button">
+                <i class="fa-solid fa-rotate"></i> Actualizar Aliados
             </button>     
         </div>      
         <!-- Indicador de carga independiente para el servidor externo -->     
