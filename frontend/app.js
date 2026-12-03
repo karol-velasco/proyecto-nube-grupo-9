@@ -4,6 +4,9 @@
 // AHORA (En la nube - Render):
 const API_URL = "https://proyecto-nube-grupo-9.onrender.com/paquetes";
 
+// 2. URL pública del servidor Backend del Equipo Aliado (según la Matriz) 
+const API_ALIADO_URL = "https://hotel-el-mirador.onrender.com/docs#/Reservas/get_reservas_reservas_get"; 
+
 const IMAGEN_FALLBACK = "img/logo-ruta-azul.jpg";
 
 let paquetes = [];
@@ -22,6 +25,12 @@ const imagenPreview = document.getElementById("imagen-preview");
 document.addEventListener("DOMContentLoaded", () => {
     ocultarFormulario();
     obtenerPaquetes();
+
+    const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+    if (btnRecargarAliados) {
+        btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
+    }
+
 });
 
 form.addEventListener("submit", crearPaquete);
@@ -208,3 +217,75 @@ function renderizar() {
             </article>`;
     }).join("");
 }
+
+// =========================================================================
+// CONSUMO DE API EXTERNA (INTEROPERABILIDAD ENTRE SERVICIOS)
+// =========================================================================
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent = "Consultando catálogo en vivo del servidor aliado...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    // Petición HTTP GET al servidor externo en Render
+    const respuesta = await fetch(API_ALIADO_URL);
+
+    // Validar que el servidor externo responda con código 200 OK
+    if (!respuesta.ok) {
+      throw new Error(`El servidor aliado respondió con estado HTTP ${respuesta.status}`);
+    }
+
+    const datosExternos = await respuesta.json();
+
+    // Validar si el aliado aún no tiene registros cargados
+    if (!Array.isArray(datosExternos) || datosExternos.length === 0) {
+      estadoAliados.textContent = "El servicio aliado está en línea, pero aún no tiene registros publicados.";
+      return;
+    }
+
+    // Ocultar mensaje de carga si la respuesta fue exitosa
+    estadoAliados.style.display = "none";
+
+    // Tomar máximo los primeros 4 registros del aliado para mostrar en vitrina
+    const muestraAliados = datosExternos.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      // Llaves adaptadas al Swagger del equipo aliado
+      const titulo = item.huesped || "Huésped Aliado";
+      const detalle = item.numero_habitacion ? `Habitación ${item.numero_habitacion}` : "Habitación asignada";
+      const noches = item.noches ? `${item.noches} noche(s)` : "";
+      const estadoCheckIn = item.check_in_listo ? "Check-in listo" : "Check-in pendiente";
+      const imagen = item.imagen_url || "https://placeholder.com";
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+        <span class="etiqueta-origen">Aliado Externo</span>
+        <img src="${imagen}" alt="${titulo}" class="card-img"
+             onerror="this.src='https://placeholder.com'">
+        <div class="card-body">
+          <h3>${titulo}</h3>
+          <p>${detalle} • ${estadoCheckIn}</p>
+          ${noches ? `<p class="precio"><strong>Estadía:</strong> ${noches}</p>` : ""}
+        </div>
+      `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+
+  } catch (error) {
+    // Aislamiento de fallos: Si el servidor externo falla, la app propia NO se rompe
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+      No fue posible cargar los servicios aliados en este momento
+      (el servidor externo puede estar iniciando).
+      <br><small>Detalle técnico: ${error.message}</small>
+    `;
+  }
+}
+
