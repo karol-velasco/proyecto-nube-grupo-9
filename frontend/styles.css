@@ -75,7 +75,7 @@ body {
     gap: 8px;
 }
 
-.nav-link {
+.nav-link, .nav-link-aliados {
     color: #cbd5e1;
     text-decoration: none;
     font-weight: 600;
@@ -85,11 +85,17 @@ body {
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.nav-link:hover,
+.nav-link:hover, .nav-link-aliados:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
 .nav-link.active {
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
 }
+
+
 
 .contador {
     background: #e0f2fe;
