@@ -25,6 +25,8 @@ const imagenPreview = document.getElementById("imagen-preview");
 document.addEventListener("DOMContentLoaded", () => {
     ocultarFormulario();
     obtenerPaquetes();
+    cargarServiciosAliados();
+    setInterval(cargarServiciosAliados, 15000);
 
     const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
     if (btnRecargarAliados) {
@@ -252,7 +254,9 @@ async function cargarServiciosAliados() {
     estadoAliados.style.display = "none";
 
     // Tomar máximo los primeros 4 registros del aliado para mostrar en vitrina
-    const muestraAliados = datosExternos.slice(0, 4);
+    const muestraAliados = [...datosExternos]
+      .sort((a, b) => new Date(b.fecha_creacion || 0) - new Date(a.fecha_creacion || 0))
+      .slice(0, 4);
 
     muestraAliados.forEach((item) => {
       // Llaves adaptadas al Swagger del equipo aliado
