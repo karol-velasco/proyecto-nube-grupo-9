@@ -9,7 +9,7 @@ const API_RESERVAS_URL = `${API_BASE}/reservas_viaje`;
 const API_ESTADISTICAS_URL = `${API_BASE}/estadisticas`;
 
 // URL pública del servidor Backend del Equipo Aliado (Grupo 11 - Hotel El Mirador)
-const API_ALIADO_URL = "https://hotel-el-mirador.onrender.com/reservas";
+const API_ALIADO_URL = "https://hotel-el-mirador.onrender.com/habitaciones/disponibles";
 
 const CLAVE_ADMIN = "admin2026";
 const IMAGEN_FALLBACK = "img/logo-ruta-azul.jpg";
