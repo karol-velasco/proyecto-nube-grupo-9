@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agencia de Viajes "Ruta Azul" - ADSO 3409609</title>
     <link rel="icon" href="img/logo-ruta-azul.jpg">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body>
 
     <nav class="navbar">
@@ -17,28 +19,62 @@
         </a>
 
         <div class="nav-links">
-            <a href="#seccion-aliados" class="nav-link-aliados">Servicios Aliados</a> 
+            <a href="#seccion-aliados" class="nav-link-aliados">Servicios Aliados</a>
             <a href="#" class="nav-link active" data-filtro="todos">Destinos</a>
             <a href="#" class="nav-link" data-filtro="con_cupo">Con Cupo</a>
             <a href="#" class="nav-link" data-filtro="agotados">Agotados</a>
-            <button type="button" class="btn btn-primary" id="btn-crear">
+            <button type="button" class="btn btn-primary oculto" id="btn-crear" disabled>
                 <i class="fa-solid fa-plus"></i> Crear Paquete
+            </button>
+            <button type="button" class="btn btn-admin" id="btn-modo-admin">
+                <i class="fa-solid fa-shield-halved"></i> Modo Gestión
+            </button>
+            <button type="button" class="btn btn-danger oculto" id="btn-cerrar-admin">
+                <i class="fa-solid fa-right-from-bracket"></i> Cerrar Modo Gestión
             </button>
             <span id="contador" class="contador">0 Paquetes</span>
         </div>
     </nav>
 
     <main class="layout">
+        <!-- Panel de Indicadores (Solo visible en Modo Gestión) -->
+        <section id="seccion-dashboard" class="dashboard-section oculto" aria-hidden="true">
+            <div class="dashboard-header">
+                <h2><i class="fa-solid fa-chart-line"></i> Panel de Indicadores (Tiempo Real)</h2>
+                <button type="button" class="btn btn-secondary" id="btn-refrescar-stats">
+                    <i class="fa-solid fa-rotate"></i> Actualizar Métricas
+                </button>
+            </div>
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-label">Total Catálogo</span>
+                    <strong id="stat-total-catalogo" class="stat-value">0</strong>
+                </article>
+                <article class="stat-card stat-open">
+                    <span class="stat-label">Con Cupo (Activos)</span>
+                    <strong id="stat-activos" class="stat-value">0</strong>
+                </article>
+                <article class="stat-card stat-sold">
+                    <span class="stat-label">Agotados (Inactivos)</span>
+                    <strong id="stat-inactivos" class="stat-value">0</strong>
+                </article>
+                <article class="stat-card stat-ops">
+                    <span class="stat-label">Reservas Registradas</span>
+                    <strong id="stat-operaciones" class="stat-value">0</strong>
+                </article>
+            </div>
+        </section>
         <!-- Sección Formulario: inicia oculta y con campos bloqueados (Requerimiento 3) -->
         <section id="seccion-formulario" class="card form-card oculto" aria-hidden="true">
             <div class="form-header">
-                <h2><i class="fa-solid fa-suitcase-rolling"></i> Crear Paquete Turístico</h2>
+                <h2 id="titulo-form-paquete"><i class="fa-solid fa-suitcase-rolling"></i> Crear Paquete Turístico</h2>
                 <button type="button" class="btn btn-secondary" id="btn-cancelar-top">
                     <i class="fa-solid fa-arrow-left"></i> Volver al Catálogo
                 </button>
             </div>
 
             <form id="form-paquete">
+                <input type="hidden" id="paquete-id">
                 <label for="destino">Destino *</label>
                 <input type="text" id="destino" placeholder="Ej. Cartagena de Indias" required minlength="3" disabled>
 
@@ -60,7 +96,8 @@
                 </div>
 
                 <label for="descripcion">Descripción</label>
-                <textarea id="descripcion" rows="3" placeholder="Ej. Hotel, desayunos y tour en lancha" disabled></textarea>
+                <textarea id="descripcion" rows="3" placeholder="Ej. Hotel, desayunos y tour en lancha"
+                    disabled></textarea>
 
                 <label class="check-row">
                     <input type="checkbox" id="cupos_abiertos" checked disabled> Cupos abiertos disponibles
@@ -81,35 +118,92 @@
         <section id="seccion-catalogo" class="catalogo-section">
             <div id="contenedor-paquetes" class="cards-grid"></div>
         </section>
+
+        <!-- Sección Colección 2: Reservas de Viaje (Solo visible en Modo Gestión) -->
+        <section id="seccion-reservas" class="card reservas-card oculto" aria-hidden="true">
+            <div class="form-header">
+                <h2><i class="fa-solid fa-ticket"></i> Registrar Reserva de Viaje</h2>
+            </div>
+
+            <form id="form-reserva">
+                <label for="reserva-tour-id">Paquete Turístico *</label>
+                <select id="reserva-tour-id" required disabled>
+                    <option value="">Selecciona un paquete...</option>
+                </select>
+
+                <label for="reserva-pasajero">Nombre del Pasajero *</label>
+                <input type="text" id="reserva-pasajero" placeholder="Ej. Laura Gómez" required minlength="2" disabled>
+
+                <div class="form-row">
+                    <div>
+                        <label for="reserva-cupos">Cupos Reservados *</label>
+                        <input type="number" id="reserva-cupos" placeholder="Ej. 2" required min="1" disabled>
+                    </div>
+                    <div>
+                        <label for="reserva-total">Total a Pagar (COP) *</label>
+                        <input type="number" id="reserva-total" placeholder="Ej. 2500000" required min="1" step="any" disabled>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-guardar-reserva" disabled>
+                        <i class="fa-solid fa-check"></i> Registrar Reserva
+                    </button>
+                </div>
+            </form>
+
+            <div class="reservas-historial">
+                <h3>Últimas Reservas Registradas</h3>
+                <div id="lista-reservas" class="reservas-lista"></div>
+            </div>
+        </section>
     </main>
 
-    <!-- ========================================================= --> 
-    <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA      --> 
-    <!-- ========================================================= --> 
-    <section id="seccion-aliados" class="seccion-externa">     
-        <div class="encabezado-aliados">         
-            <div>             
-                <span class="badge-externo">API Externa Conectada</span>             
-                <h2>Servicios Recomendados (Empresa Aliada)</h2>             
-                <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>         
-            </div>         
+    <!-- ========================================================= -->
+    <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA      -->
+    <!-- ========================================================= -->
+    <section id="seccion-aliados" class="seccion-externa">
+        <div class="encabezado-aliados">
+            <div>
+                <span class="badge-externo">API Externa Conectada</span>
+                <h2>Servicios Recomendados (Empresa Aliada)</h2>
+                <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+            </div>
             <button id="btn-recargar-aliados" class="btn btn-secondary" type="button">
                 <i class="fa-solid fa-rotate"></i> Actualizar Aliados
-            </button>     
-        </div>      
-        <!-- Indicador de carga independiente para el servidor externo -->     
-        <div id="estado-aliados" class="mensaje-estado">         
-            Conectando con el servidor externo del aliado...     
-        </div>      
-        <!-- Cuadrícula donde JavaScript renderizará las tarjetas externas -->     
+            </button>
+        </div>
+        <!-- Indicador de carga independiente para el servidor externo -->
+        <div id="estado-aliados" class="mensaje-estado">
+            Conectando con el servidor externo del aliado...
+        </div>
+        <!-- Cuadrícula donde JavaScript renderizará las tarjetas externas -->
         <div id="contenedor-aliados" class="grid-tarjetas">
-        </div> 
-    </section> 
+        </div>
+    </section>
 
     <footer class="footer">
         Agencia de Viajes "Ruta Azul" · SENA ADSO 3409609 · Cristian Tunaroza &amp; Karol Velasco
     </footer>
 
+    <!-- Modal de acceso a Modo Gestión -->
+    <div id="modal-admin" class="modal-overlay oculto" aria-hidden="true">
+        <div class="card modal-box">
+            <h2><i class="fa-solid fa-lock"></i> Acceso Modo Gestión</h2>
+            <p class="modal-desc">Ingresa la clave administrativa para desbloquear el panel de control.</p>
+            <form id="form-clave-admin">
+                <label for="input-clave-admin">Clave de acceso</label>
+                <input type="password" id="input-clave-admin" placeholder="Ingresa la clave..." required>
+                <p id="error-clave" class="error-clave oculto">Clave incorrecta. Intenta de nuevo.</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancelar-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Desbloquear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="app.js"></script>
 </body>
+
 </html>
